@@ -97,7 +97,16 @@ bool asignar(Archivo &a) {
 }
 
 
+const int ESPERA = 1;  // segundos por "tick" (poner 1 para la entrega)
+int idActual = 0;
 
+void mostrarBloques(Archivo &a) {
+    cout << "  Bloques de datos: ";
+    for (int i = 0; i < (int)a.datos.size() && i < 10; i++) cout << a.datos[i] << " ";
+    if (a.datos.size() > 10) cout << "... (" << a.datos.size() << " en total)";
+    cout << endl;
+    if (tipo == 3) cout << "  Primer bloque indice: " << a.indices[0] << endl;
+}
 
 
 
@@ -132,6 +141,37 @@ int main() {
     cout << "Disco dividido en " << totalBloques << " bloques" << endl;
 
   
+    int seg = 0;
+    while (true) {
+        sleep(ESPERA);
+        seg++;
+
+        if (seg % 2 == 0) {  // cada 2 segundos se crea un archivo
+            Archivo a;
+            a.id = ++idActual;
+            a.tamKB = minKB + rand() % (maxKB - minKB + 1);
+            if (!asignar(a)) {
+                cout << "[" << seg << "s] No se pudo guardar el archivo " << a.id
+                     << " (" << a.tamKB << " KB). Fin de la simulacion." << endl;
+                break;
+            }
+            archivos.push_back(a);
+            creados++;
+            cout << "[" << seg << "s] Archivo " << a.id << " creado (" << a.tamKB << " KB)" << endl;
+            mostrarBloques(a);
+        }
+
+        
+    }
+   
+
+
+
+
+
+
+
+
 
     return 0;
 }
