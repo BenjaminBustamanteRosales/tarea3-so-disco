@@ -57,7 +57,44 @@ void tomarBloques(int cant, int id, vector<int> &dest) {
 }
 
 
+bool asignar(Archivo &a) {
+    int bs = bloqueKB * 1024;
+    int bytes = a.tamKB * 1024;
 
+    if (tipo == 1) {  
+        int n = (bytes + bs - 1) / bs;
+        int seguidos = 0;
+        for (int i = 0; i < totalBloques; i++) {
+            if (disco[i] == -1) seguidos++;
+            else seguidos = 0;
+            if (seguidos == n) {
+                for (int j = i - n + 1; j <= i; j++) {
+                    disco[j] = a.id;
+                    a.datos.push_back(j);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    if (tipo == 2) {  
+        int util = bs - PUNTERO;
+        int n = (bytes + util - 1) / util;
+        if (bloquesLibres() < n) return false;
+        tomarBloques(n, a.id, a.datos);
+        return true;
+    }
+
+  
+    int porIndice = bs / PUNTERO;
+    int n = (bytes + bs - 1) / bs;
+    int ni = (n + porIndice - 1) / porIndice;
+    if (bloquesLibres() < n + ni) return false;
+    tomarBloques(ni, a.id, a.indices);
+    tomarBloques(n, a.id, a.datos);
+    return true;
+}
 
 
 
