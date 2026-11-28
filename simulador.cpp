@@ -5,22 +5,21 @@
 #include <unistd.h>
 using namespace std;
 
-const int PUNTERO = 4;  
+const int PUNTERO = 4;
 
 struct Archivo {
     int id;
     int tamKB;
-    vector<int> datos;    
-    vector<int> indices;  
+    vector<int> datos;
+    vector<int> indices;
 };
 
 int totalBloques, bloqueKB, tipo;  // tipo: 1 contigua, 2 enlazada, 3 indexada
 int minKB, maxKB;
-vector<int> disco;                 
+vector<int> disco;
 vector<Archivo> archivos;
 int creados = 0, eliminados = 0;
 int totalAccesos = 0, cantBusquedas = 0;
-
 
 int bloquesLibres() {
     int c = 0;
@@ -39,13 +38,11 @@ int mayorHueco() {
     return mayor;
 }
 
-
 double fragmentacion() {
     int libres = bloquesLibres();
     if (libres == 0) return 0;
     return (libres - mayorHueco()) * 100.0 / libres;
 }
-
 
 void tomarBloques(int cant, int id, vector<int> &dest) {
     for (int i = 0; i < totalBloques && (int)dest.size() < cant; i++) {
@@ -56,12 +53,11 @@ void tomarBloques(int cant, int id, vector<int> &dest) {
     }
 }
 
-
 bool asignar(Archivo &a) {
     int bs = bloqueKB * 1024;
     int bytes = a.tamKB * 1024;
 
-    if (tipo == 1) {  
+    if (tipo == 1) {
         int n = (bytes + bs - 1) / bs;
         int seguidos = 0;
         for (int i = 0; i < totalBloques; i++) {
@@ -78,7 +74,7 @@ bool asignar(Archivo &a) {
         return false;
     }
 
-    if (tipo == 2) {  
+    if (tipo == 2) {
         int util = bs - PUNTERO;
         int n = (bytes + util - 1) / util;
         if (bloquesLibres() < n) return false;
@@ -86,7 +82,6 @@ bool asignar(Archivo &a) {
         return true;
     }
 
-  
     int porIndice = bs / PUNTERO;
     int n = (bytes + bs - 1) / bs;
     int ni = (n + porIndice - 1) / porIndice;
@@ -95,7 +90,6 @@ bool asignar(Archivo &a) {
     tomarBloques(n, a.id, a.datos);
     return true;
 }
-
 
 const int ESPERA = 1;  // segundos por "tick" (poner 1 para la entrega)
 int idActual = 0;
@@ -108,19 +102,36 @@ void mostrarBloques(Archivo &a) {
     if (tipo == 3) cout << "  Primer bloque indice: " << a.indices[0] << endl;
 }
 
+void eliminarArchivo() {
+    if (archivos.empty()) return;
+    int pos = rand() % archivos.size();
+    Archivo &a = archivos[pos];
+    for (int b : a.datos) disco[b] = -1;
+    for (int b : a.indices) disco[b] = -1;
+    cout << "  Se elimino el archivo " << a.id << " (" << a.tamKB << " KB)" << endl;
+    archivos.erase(archivos.begin() + pos);
+    eliminados++;
+}
 
+void accederArchivo() {
+    if (archivos.empty()) return;
+    Archivo &a = archivos[rand() % archivos.size()];
+    int bs = bloqueKB * 1024;
+    int posicion = rand() % (a.tamKB * 1024);
+    int util = (tipo == 2) ? bs - PUNTERO : bs;
+    int k = posicion / util;
 
+    int accesos;
+    if (tipo == 1) accesos = 1;
+    else if (tipo == 2) accesos = k + 1;
+    else accesos = k / (bs / PUNTERO) + 2;
 
-
-
-
-
-
-
-
-
-
-
+    totalAccesos += accesos;
+    cantBusquedas++;
+    cout << "  Acceso al archivo " << a.id << ", byte " << posicion
+         << " -> bloque logico " << k << " -> bloque fisico " << a.datos[k]
+         << " (" << accesos << " accesos)" << endl;
+}
 
 int main() {
     int discoMB;
@@ -140,7 +151,6 @@ int main() {
     srand(time(NULL));
     cout << "Disco dividido en " << totalBloques << " bloques" << endl;
 
-  
     int seg = 0;
     while (true) {
         sleep(ESPERA);
@@ -161,17 +171,12 @@ int main() {
             mostrarBloques(a);
         }
 
-        
+        if (seg >= 30 && seg % 5 == 0) {
+            eliminarArchivo();
+            accederArchivo();
+            cout << "  Fragmentacion externa: " << fragmentacion() << "%" << endl;
+        }
     }
-   
-
-
-
-
-
-
-
-
 
     return 0;
 }
