@@ -21,6 +21,61 @@ vector<Archivo> archivos;
 int creados = 0, eliminados = 0;
 int totalAccesos = 0, cantBusquedas = 0;
 
+
+int bloquesLibres() {
+    int c = 0;
+    for (int i = 0; i < totalBloques; i++)
+        if (disco[i] == -1) c++;
+    return c;
+}
+
+int mayorHueco() {
+    int mayor = 0, actual = 0;
+    for (int i = 0; i < totalBloques; i++) {
+        if (disco[i] == -1) actual++;
+        else actual = 0;
+        if (actual > mayor) mayor = actual;
+    }
+    return mayor;
+}
+
+
+double fragmentacion() {
+    int libres = bloquesLibres();
+    if (libres == 0) return 0;
+    return (libres - mayorHueco()) * 100.0 / libres;
+}
+
+
+void tomarBloques(int cant, int id, vector<int> &dest) {
+    for (int i = 0; i < totalBloques && (int)dest.size() < cant; i++) {
+        if (disco[i] == -1) {
+            disco[i] = id;
+            dest.push_back(i);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int main() {
     int discoMB;
     cout << "Tamano del disco (MB): "; cin >> discoMB;
