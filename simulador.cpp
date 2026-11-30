@@ -160,6 +160,11 @@ int main() {
         return 1;
     }
 
+    if (discoMB * 1024 < bloqueKB) {
+        cout << "El bloque es mas grande que el disco" << endl;
+        return 1;
+    }
+
     totalBloques = discoMB * 1024 / bloqueKB;
     disco.assign(totalBloques, -1);
     srand(time(NULL));
