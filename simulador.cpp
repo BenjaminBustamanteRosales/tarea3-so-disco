@@ -14,7 +14,7 @@ struct Archivo {
     vector<int> indices;
 };
 
-int totalBloques, bloqueKB, tipo;  // tipo: 1 contigua, 2 enlazada, 3 indexada
+int totalBloques, bloqueKB, tipo;
 int minKB, maxKB;
 vector<int> disco;
 vector<Archivo> archivos;
@@ -91,7 +91,7 @@ bool asignar(Archivo &a) {
     return true;
 }
 
-const int ESPERA = 1;  // segundos por "tick" (poner 1 para la entrega)
+const int ESPERA = 1;
 int idActual = 0;
 
 void mostrarBloques(Archivo &a) {
@@ -133,6 +133,20 @@ void accederArchivo() {
          << " (" << accesos << " accesos)" << endl;
 }
 
+void mostrarEstadisticas() {
+    int usados = totalBloques - bloquesLibres();
+    cout << "\n===== ESTADISTICAS =====" << endl;
+    cout << "Utilizacion del disco: " << usados * 100.0 / totalBloques
+         << "% (" << usados << " de " << totalBloques << " bloques)" << endl;
+    cout << "Archivos creados: " << creados << endl;
+    cout << "Archivos eliminados: " << eliminados << endl;
+    cout << "Fragmentacion externa: " << fragmentacion() << "%" << endl;
+    if (cantBusquedas > 0)
+        cout << "Promedio de accesos por busqueda: " << (double)totalAccesos / cantBusquedas << endl;
+    else
+        cout << "No hubo busquedas" << endl;
+}
+
 int main() {
     int discoMB;
     cout << "Tamano del disco (MB): "; cin >> discoMB;
@@ -156,7 +170,7 @@ int main() {
         sleep(ESPERA);
         seg++;
 
-        if (seg % 2 == 0) {  // cada 2 segundos se crea un archivo
+        if (seg % 2 == 0) {
             Archivo a;
             a.id = ++idActual;
             a.tamKB = minKB + rand() % (maxKB - minKB + 1);
@@ -178,5 +192,6 @@ int main() {
         }
     }
 
+    mostrarEstadisticas();
     return 0;
 }
