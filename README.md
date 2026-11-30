@@ -1,7 +1,7 @@
 # Tarea 3 - Sistemas Operativos 
 
 ## Como ejecutar
-    g++ -Wall -o simulador simulador.cpp
+    g++ -Wall -Wextra -std=c++17 -lpthread -o simulador simulador.cpp
     ./simulador
 
 El programa pide, en este orden: tamano del disco (MB), tamano del bloque (KB),
